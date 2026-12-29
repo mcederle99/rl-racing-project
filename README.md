@@ -65,7 +65,7 @@ Results can change a lot with the random seed. Run every comparison with **at le
 
 ## What to submit
 
-1. A folder with an `agent.py` and the files it needs. Start from [`exam/sample_submission/`](exam/sample_submission/agent.py).
+1. A folder with an `agent.py` and the files it needs. Start from [`exam/sample_submission/`](exam/sample_submission/agent.py). Name the folder with a nickname of your choice: it will appear on the public leaderboard.
 2. Your training code, with the command that reproduces the submitted agent.
 3. The report (follow the general guidelines for the projects that you can find on Moodle).
 
