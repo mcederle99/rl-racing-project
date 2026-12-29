@@ -85,7 +85,7 @@ footer p { border-top: 1px solid var(--edge); padding-top: 18px; margin: 0; }
 <body>
 <header>
   <h1>Racing leaderboard</h1>
-  <p>How many laps each group's agent covers in 1000 steps, averaged over hidden tracks it has never seen. <a href="https://github.com/mcederle99/rl-racing-project">Project and rules</a></p>
+  <p>How many laps each student's agent covers in 1000 steps, averaged over hidden tracks it has never seen. <a href="https://github.com/mcederle99/rl-racing-project">Project and rules</a></p>
 </header>
 
 <main>
@@ -101,7 +101,7 @@ footer p { border-top: 1px solid var(--edge); padding-top: 18px; margin: 0; }
   </section>
 
   <section id="about">
-    <div><h2>One agent, every track</h2><p>Each group trains a single agent on four public tracks. The tracks used here are never published.</p></div>
+    <div><h2>One agent, every track</h2><p>Each student trains a single agent on four public tracks. The tracks used here are never published.</p></div>
     <div><h2>Distance is the score</h2><p>Each agent starts from 10 different points on every hidden track. The score is the average number of laps covered.</p></div>
     <div><h2>A crash ends the run</h2><p>The distance covered before the crash still counts, so an agent has to be both fast and reliable.</p></div>
   </section>
@@ -159,9 +159,9 @@ footer p { border-top: 1px solid var(--edge); padding-top: 18px; margin: 0; }
 
   function draw({ entries, updated }) {
     const shown = (entry) => Math.round(entry.score * 100); // as displayed, with 2 decimals
-    const groups = entries.filter((entry) => !entry.baseline);
+    const students = entries.filter((entry) => !entry.baseline);
     const max = Math.max(1, Math.ceil(Math.max(0, ...entries.map((entry) => entry.score)) + 0.05));
-    $("note").textContent = groups.length ? "" : "No group scores yet. These baselines show what to beat.";
+    $("note").textContent = students.length ? "" : entries.length ? "No student scores yet. The baseline shows what to beat." : "No scores yet.";
 
     const scale = $("scale").querySelector(".road");
     for (let lap = 0; lap <= max; lap++) {
@@ -173,8 +173,8 @@ footer p { border-top: 1px solid var(--edge); padding-top: 18px; margin: 0; }
 
     for (const entry of entries) {
       const row = el("li", entry.baseline ? "row baseline" : "row");
-      // Groups with the same score share the same rank
-      const rank = entry.baseline ? "" : 1 + groups.filter((g) => shown(g) > shown(entry)).length;
+      // Students with the same score share the same rank
+      const rank = entry.baseline ? "" : 1 + students.filter((s) => shown(s) > shown(entry)).length;
       const name = el("div", "name", entry.name);
       if (entry.baseline) name.append(el("small", "", "Baseline, not ranked"));
       const lane = el("div", "lane");

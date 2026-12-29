@@ -4,7 +4,7 @@ This is the repository for the Autonomous Driving project of the Reinforcement L
 
 Train a **single agent** that drives a car as fast as possible without leaving the road, on tracks it has never seen.
 
-You train on four public tracks. We then run your agent on **hidden tracks** that are never published, and rank all the agents on a leaderboard.
+You train on four public tracks. We then run your agent on **hidden tracks** that are never published, and rank all the agents on a [leaderboard](https://mcederle99.github.io/rl-racing-project/).
 
 ## The task
 
