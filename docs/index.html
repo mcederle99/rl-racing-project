@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Racing leaderboard</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #15181d);
+  --ink: light-dark(#1b1f26, #f1f2f4);
+  --soft: light-dark(#565d69, #a9b0bc);
+  --link: light-dark(#00717a, #4fc6d0);
+  --road: light-dark(#393e46, #2b3038);
+  --edge: light-dark(#d9dce1, #3d434d);
+  --kerb: #d8322a;
+  --car: #19b5c1;
+  --start: 56px; /* room for the car behind the start line */
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+header, main > *, footer { max-width: 1140px; margin-inline: auto; padding-inline: max(4vw, 16px); }
+header { padding-block: clamp(28px, 5vw, 60px) 28px; }
+h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 14px; }
+header p { max-width: 62ch; margin: 0; }
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 10px; }
+
+/* The board: asphalt from edge to edge, with a kerb on both sides */
+#board { max-width: none; padding: 0; background: var(--road); color: #fff; }
+#board::before, #board::after { content: ""; display: block; height: 14px; background: repeating-linear-gradient(90deg, var(--kerb) 0 36px, #fff 36px 72px); }
+#inner { max-width: 1140px; margin-inline: auto; padding: 18px max(4vw, 16px) 26px; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 220px) minmax(0, 1fr) 72px; column-gap: 14px; align-items: center; }
+ol { list-style: none; margin: 0; padding: 0; }
+li { border-top: 2px solid #ffffff2e; }
+li:last-child { border-bottom: 2px solid #ffffff2e; }
+.rank { font-size: 26px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.name { font-weight: 650; line-height: 1.25; padding-block: 8px; overflow-wrap: anywhere; }
+.name small { display: block; font-size: 14px; font-weight: 400; color: #d3d7de; }
+.score { font-size: 22px; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
+.lane { position: relative; height: 58px; padding-left: var(--start); }
+.road { position: relative; height: 100%; }
+.road::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto calc(-1 * var(--start)); height: 2px; background: repeating-linear-gradient(90deg, #ffd369 0 14px, transparent 14px 28px); opacity: .55; }
+.lap { position: absolute; inset-block: 0; width: 1px; background: #ffffff40; }
+.lap:first-of-type { width: 4px; margin-left: -2px; background: #fff; }
+.trail { position: absolute; left: 0; top: 50%; height: 18px; margin-top: -9px; border-block: 4px solid var(--car); opacity: .6; }
+.car { position: absolute; top: 50%; width: 46px; height: 28px; margin: -14px 0 0 -46px; }
+.trail { animation: grow 1.5s cubic-bezier(.2, .7, .3, 1); }
+.car { animation: drive 1.5s cubic-bezier(.2, .7, .3, 1); }
+@keyframes drive { from { left: 0; } }
+@keyframes grow { from { width: 0; } }
+.baseline .car { --car: #aeb5c0; }
+.baseline .trail { --car: #aeb5c0; opacity: .4; }
+#scale { height: 28px; font-size: 14px; color: #d3d7de; }
+#scale .lane { height: 100%; }
+#scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+#scale .road::before { display: none; }
+#scale b { align-self: start; font-weight: 400; text-align: right; }
+#note { margin: 0 0 14px; font-size: 18px; font-weight: 600; }
+#note:empty { display: none; }
+
+#about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; padding-block: clamp(32px, 5vw, 56px); }
+#about p { margin: 0; color: var(--soft); }
+footer { padding-block: 20px 36px; font-size: 15px; color: var(--soft); }
+footer p { border-top: 1px solid var(--edge); padding-top: 18px; margin: 0; }
+
+@media (max-width: 760px) {
+  :root { --start: 40px; }
+  .row { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 10px; }
+  .lane { grid-column: 1 / -1; grid-row: 2; height: 40px; }
+  .rank, .score { align-self: start; font-size: 20px; line-height: 21px; padding-top: 10px; }
+  .name { padding-block: 10px 2px; }
+  .car { width: 36px; height: 22px; margin: -11px 0 0 -36px; }
+  .trail { height: 14px; margin-top: -7px; border-width: 3px; }
+  #scale .rank, #scale .name, #scale b { display: none; }
+  #scale .lane { grid-row: 1; }
+  #about { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .car, .trail { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Racing leaderboard</h1>
+  <p>How many laps each group's agent covers in 1000 steps, averaged over hidden tracks it has never seen. <a href="https://github.com/mcederle99/rl-racing-project">Project and rules</a></p>
+</header>
+
+<main>
+  <section id="board" aria-label="Ranking">
+    <div id="inner">
+      <p id="note" role="status">Loading the scores…</p>
+      <div id="scale" class="row" aria-hidden="true" hidden>
+        <div class="rank"></div><div class="name"></div><div class="lane"><div class="road"></div></div><b>Laps</b>
+      </div>
+      <ol id="rows"></ol>
+      <noscript>This page needs JavaScript. The scores are also in <a href="scores.csv" style="color:inherit">scores.csv</a>.</noscript>
+    </div>
+  </section>
+
+  <section id="about">
+    <div><h2>One agent, every track</h2><p>Each group trains a single agent on four public tracks. The tracks used here are never published.</p></div>
+    <div><h2>Distance is the score</h2><p>Each agent starts from 10 different points on every hidden track. The score is the average number of laps covered.</p></div>
+    <div><h2>A crash ends the run</h2><p>The distance covered before the crash still counts, so an agent has to be both fast and reliable.</p></div>
+  </section>
+</main>
+
+<footer><p>Reinforcement Learning course 2026/2027<span id="updated"></span></p></footer>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  // Top view of the car, driving to the right
+  const CAR = `<svg class="car" viewBox="0 0 46 28" aria-hidden="true">
+    <g fill="#14171c"><rect x="6" y="0" width="11" height="6" rx="2"/><rect x="6" y="22" width="11" height="6" rx="2"/>
+    <rect x="30" y="1" width="10" height="5" rx="2"/><rect x="30" y="22" width="10" height="5" rx="2"/></g>
+    <path d="M4 5h22l14 4q6 2 6 5t-6 5l-14 4H4q-3 0-3-3V8q0-3 3-3z" fill="var(--car)"/>
+    <path d="M1 14h45q0 3-6 5l-14 4H4q-3 0-3-3z" fill="#000" opacity=".16"/>
+    <rect x="0" y="3" width="5" height="22" rx="1.5" fill="#14171c"/>
+    <path d="M18 9h7q5 2 5 5t-5 5h-7q-3-5 0-10z" fill="#14171c"/><path d="M36 13h9v2h-9z" fill="#fff"/></svg>`;
+
+  function parse(text) {
+    const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const updated = lines.map((line) => line.match(/^#\s*Last update:\s*(\d{4})-(\d{2})-(\d{2})/i)).find(Boolean);
+    const entries = [];
+    for (const line of lines) {
+      if (line.startsWith("#") || /^name\s*,\s*score/i.test(line)) continue;
+      const cells = line.split(",").map((cell) => cell.trim());
+      const baseline = /^baseline$/i.test(cells.at(-1));
+      if (baseline) cells.pop();
+      const raw = cells.pop();
+      const score = Number(raw);
+      const name = cells.join(", ").replace(/^"|"$/g, "");
+      if (name && raw && Number.isFinite(score) && score >= 0) entries.push({ name, score, baseline });
+      else console.warn("Skipped a line in scores.csv:", line);
+    }
+    entries.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    return { entries, updated: updated && new Date(+updated[1], updated[2] - 1, +updated[3]) };
+  }
+
+  function road(max) {
+    const node = el("div", "road");
+    for (let lap = 0; lap <= max; lap++) {
+      const line = el("i", "lap");
+      line.style.left = `${(100 * lap) / max}%`;
+      node.append(line);
+    }
+    return node;
+  }
+
+  function draw({ entries, updated }) {
+    const shown = (entry) => Math.round(entry.score * 100); // as displayed, with 2 decimals
+    const groups = entries.filter((entry) => !entry.baseline);
+    const max = Math.max(1, Math.ceil(Math.max(0, ...entries.map((entry) => entry.score)) + 0.05));
+    $("note").textContent = groups.length ? "" : "No group scores yet. These baselines show what to beat.";
+
+    const scale = $("scale").querySelector(".road");
+    for (let lap = 0; lap <= max; lap++) {
+      const label = el("span", "", lap === 0 ? "Start" : lap);
+      label.style.left = `${(100 * lap) / max}%`;
+      scale.append(label);
+    }
+    $("scale").hidden = entries.length === 0;
+
+    for (const entry of entries) {
+      const row = el("li", entry.baseline ? "row baseline" : "row");
+      // Groups with the same score share the same rank
+      const rank = entry.baseline ? "" : 1 + groups.filter((g) => shown(g) > shown(entry)).length;
+      const name = el("div", "name", entry.name);
+      if (entry.baseline) name.append(el("small", "", "Baseline, not ranked"));
+      const lane = el("div", "lane");
+      lane.setAttribute("aria-hidden", "true");
+      const track = road(max);
+      const trail = el("div", "trail");
+      trail.style.width = `${(100 * entry.score) / max}%`;
+      track.append(trail);
+      track.insertAdjacentHTML("beforeend", CAR);
+      track.lastElementChild.style.left = trail.style.width;
+      lane.append(track);
+      const score = el("div", "score", entry.score.toFixed(2));
+      score.setAttribute("aria-label", `${entry.score.toFixed(2)} laps`);
+      row.append(el("div", "rank", rank), name, lane, score);
+      $("rows").append(row);
+    }
+    if (updated) $("updated").textContent = `. Scores updated on ${updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
+  }
+
+  fetch("scores.csv", { cache: "no-cache" })
+    .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.status))))
+    .then((text) => draw(parse(text)))
+    .catch((error) => {
+      console.error(error);
+      $("note").textContent = "The scores could not be loaded. Try reloading the page.";
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Last update: 2026-12-29
+# One line per group: name,score. Order does not matter, the page sorts them.
+# Add ",baseline" to show an entry without a rank.
+name,score
+PPO baseline,3.42,baseline
+PD controller,2.18,baseline
