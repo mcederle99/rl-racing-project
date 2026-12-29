@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg_tutorial"
+dynamic = ["version"] # set by setuptools_scm
+description = "Autonomous Driving project, Reinforcement Learning course 2026/2027"
+authors = [{ name = "Antonin Raffin", email = "antonin.raffin@dlr.de" }] # original simulator
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "torch>=2.8.0",
+    # gymnasium>=1.3.0 uses pygame-ce
+    "gymnasium[classic-control,other]>=1.3.0,<2.0",
+    "tqdm>=4.67",
+    "rich>=12.5",
+]
+
+[project.optional-dependencies]
+rl = ["rl_zoo3>=2.9.0"]
+
+[project.urls]
+"Original tutorial" = "https://github.com/araffin/rlss26-pg-tutorial"
+
+[tool.setuptools.packages.find]
+include = ["pg_tutorial*"]
+
+[tool.setuptools_scm]
+write_to = "pg_tutorial/_version.py"
+# Used when the folder is not a git repository (e.g. downloaded as a zip)
+fallback_version = "0.0.1"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]

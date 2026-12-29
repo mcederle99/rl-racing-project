@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+.ipynb_checkpoints/
+
+# Written when the package is installed
+pg_tutorial/_version.py
+
+# Training output
+/logs/
+/runs/
+/wandb/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
